@@ -1,0 +1,34 @@
+"""What was answered when the project was created, and the text files in prompts/."""
+
+import tomllib
+from datetime import datetime
+from functools import cache
+from importlib.resources import files
+from typing import Any
+
+from ..agent.save_rule import is_yes
+
+# the empty lines let an update change one answer and keep your edit of another
+LANGUAGE = "{{ language }}"  # the folder in prompts/
+
+VOICE = "{{ voice }}"
+
+ABILITIES: list[str] = {{ abilities | tojson }}  # each is a file in tools/
+
+_PROMPTS = files(__package__.rpartition(".")[0]) / "prompts"
+
+
+def system_prompt() -> str:
+    text = (_PROMPTS / LANGUAGE / "system.md").read_text(encoding="utf-8")
+    # the model needs today's date to turn "Friday" into one; the server's clock, so set TZ
+    return f"{text}\nToday is {datetime.now():%A %Y-%m-%d}."
+
+
+@cache
+def lines() -> dict[str, Any]:
+    return tomllib.loads((_PROMPTS / LANGUAGE / "lines.toml").read_text(encoding="utf-8"))
+
+
+def is_agreement(text: str) -> bool:
+    words = lines()
+    return is_yes(text, frozenset(words["yes"]), frozenset(words["courtesy"]))

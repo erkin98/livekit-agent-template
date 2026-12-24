@@ -1,0 +1,115 @@
+{% set language_name = {'az': 'Azerbaijani', 'ru': 'Russian', 'en': 'English'}[language] -%}
+# {{ project_name | replace('<', '&lt;') }}
+{% if description %}
+> {{ description | replace('<', '&lt;') }}
+{% endif %}
+The agent speaks {{ language_name }}.
+{%- if abilities != ['question'] %} It reads back what it is about to save,
+and saves it only after a clear yes.
+{%- endif %}
+
+## Try it without a key
+
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git. uv gets Python by itself.
+
+    uv sync
+    uv run pytest
+    git init && git add . && git commit -m "Start"
+
+## Talk to it
+
+1. Make a free project on [LiveKit Cloud](https://cloud.livekit.io) and an API key in its settings. That
+   gives you a web address, a key and a secret. LiveKit also runs the speech recognition and the voice,
+   so these need no other key. Use a project of its own: the agent joins every new room there.
+2. Make an [Anthropic](https://platform.claude.com) key, for the language model.
+3. Copy the example file and fill in the four keys:
+
+       cp .env.example .env
+
+   With [LiveKit's command line tool](https://docs.livekit.io/reference/developer-tools/livekit-cli/),
+   `lk app env -w` writes the three LiveKit keys to `.env.local`, which `main.py` reads too.
+{% if voice == 'choose-a-voice' -%}
+4. Choose a voice for {{ language_name }} in the [Fish Audio library](https://fish.audio/app/discovery/).
+   LiveKit offers Fish Audio's own voices, not those that other people made. Copy its id to `VOICE` in
+   `src/{{ package_name }}/utils/config.py`: only the id, without the name of a model. Until then
+   `main.py` stops and says so.
+{%- else -%}
+4. The voice id you gave is in `VOICE` in `src/{{ package_name }}/utils/config.py`. It has to come from
+   the [Fish Audio library](https://fish.audio/app/discovery/). LiveKit offers Fish Audio's own voices,
+   not those that other people made.
+{%- endif %}
+5. Talk to it through your own microphone. On Linux this needs PortAudio, for example
+   `sudo apt install libportaudio2`. Ctrl+C ends it.
+
+       uv run main.py console
+
+6. Or let it answer in your LiveKit project. It joins every new room there, for example one that your own
+   app opens. LiveKit has an [Agent Console](https://docs.livekit.io/testing/agent-console/) for trying
+   agents in a browser. This agent has no agent name, in case something asks for one.
+
+       uv run main.py dev
+
+LiveKit now recommends its own `lk agent console main.py` and `lk agent dev main.py`, so `dev` logs a
+warning. The commands above still work with the version this project uses.
+
+"Tomorrow" means the day after today on the computer that runs the agent. On a server, set `TZ`,
+for example `TZ=Asia/Baku`.
+
+## When a key is wrong
+
+Nothing stops at once, so read the log.
+
+- LiveKit keys, with `dev` or `start`: "failed to connect to LiveKit; retrying" for a bit more than
+  two minutes. Then it stops with exit code 0, as if all was well.
+- LiveKit keys, with `console`: not even a greeting. The log says 401, then the call closes.
+- Anthropic key: you hear the greeting, but every answer says that it did not work. The log says
+  `AuthenticationError`.
+{% if abilities != ['question'] %}
+## What callers confirmed
+
+It is in `data/records.db`:
+
+    uv run python -c "from {{ package_name }}.storage.store import Store; print(Store().records())"
+{% if 'booking' in abilities %}
+One phone number can book one time only once. "But at eight" after a booking changes that booking.
+{% endif -%}
+{% endif -%}
+{% if 'question' in abilities %}
+## Facts for callers
+
+Write your own in `src/{{ package_name }}/facts.md`. An update of the template leaves that file alone.
+{% endif %}
+## Use another language
+
+1. Copy `src/{{ package_name }}/prompts/{{ language }}/` to a new folder there, for example `tr`, and translate both files.
+   Keep the names in `{braces}`. Write the words in `yes`, `no` and `courtesy` in lower case.
+2. In `utils/config.py`, set `LANGUAGE` to the folder's name and `VOICE` to a voice for that language.
+3. Add its sentences to `NATURAL` in `tests/test_tools.py`, then run `uv run pytest`.
+
+This does not work for Hindi, Bengali and Thai yet: `is_yes` in `agent/save_rule.py` takes their words
+apart, so nothing would ever be saved.
+
+Two languages in one call need code of your own. The speech recognition, the prompt, the fixed lines
+with their yes words, and the voice have to change together.
+
+## Get improvements from the template
+
+Commit everything first. Then:
+
+    uvx copier update
+
+It asks the questions again, with your earlier answers filled in. So this is also the way to change an
+answer. Look for conflict marks and deleted files in `git status`.
+
+## About this project
+
+A template made its first version.
+{% if author_name %}
+Author: {{ author_name | replace('<', '&lt;') }}
+{% endif -%}
+{% if repository %}
+Source code: <{{ repository }}>
+{% endif -%}
+{% if licence != 'none' %}
+Licence: {{ licence }}, see [LICENSE](LICENSE).
+{% endif -%}

@@ -1,0 +1,241 @@
+"""Whole calls with a fake voice. Every test looks at what is stored at the end."""
+
+import asyncio
+import sqlite3
+from types import SimpleNamespace
+
+import pytest
+from calls import calling, stored, take, word
+from voice_fakes import FakeTTS
+
+from {{ package_name }}.agent.state import (
+    CallState,
+    Draft,
+)
+from {{ package_name }}.storage.store import Store
+from {{ package_name }}.tools import read_back
+from {{ package_name }}.utils.config import (
+    ABILITIES,
+    lines,
+)
+
+SAVING = [a for a in ABILITIES if a != "question"]
+pytestmark = pytest.mark.skipif(not SAVING, reason="no ability that saves")
+ABILITY = SAVING[0] if SAVING else ""
+YES, NO = word(), word("no")
+
+
+def mine(**changes):
+    return take(ABILITY, **changes)
+
+
+def record(**changes):
+    return [stored(ABILITY, **changes)]
+
+
+async def test_a_no_saves_nothing_and_a_yes_saves_once(tmp_path):
+    async with calling(tmp_path, mine(), "Then what?", mine()) as call:
+        await call.says("hello", NO, "yes, take it down again")
+        assert call.store.records() == []
+        await call.says(YES, YES)
+        assert call.store.records() == record()
+        assert call.voice.said.count(lines()["saved"]) == 1
+
+
+async def test_a_yes_with_a_condition_saves_nothing(tmp_path):
+    async with calling(tmp_path, mine()) as call:
+        await call.says("hello", f"{YES}, but at eight")
+        assert call.store.records() == []
+
+
+async def test_a_yes_before_any_question_saves_nothing(tmp_path):
+    async with calling(tmp_path) as call:
+        await call.says(YES)
+        assert call.store.records() == []
+
+
+async def test_only_the_details_read_last_are_saved(tmp_path):
+    async with calling(tmp_path, mine(), mine(name="Leyla")) as call:
+        await call.says("hello", f"{NO}, I am Leyla", YES)
+        assert call.store.records() == record(name="Leyla")
+
+
+async def test_a_yes_over_the_read_back_does_not_count_but_the_next_one_does(tmp_path):
+    async with calling(tmp_path, mine(), voice=FakeTTS(seconds=0.8)) as call:
+        call.speak("hello")
+        await call.until_reading()
+        await call.says(YES)
+        assert call.store.records() == []
+        await call.says(YES)
+        assert call.store.records() == record()
+
+
+async def test_a_yes_begun_over_the_last_word_is_asked_again(tmp_path):
+    async with calling(tmp_path, mine(), voice=FakeTTS(seconds=0.6)) as call:
+        call.speak("hello")
+        await call.until_reading()
+        call.ear.starts()
+        await asyncio.sleep(0.8)
+        call.ear.finishes(YES)
+        await call.quiet()
+        assert call.store.records() == []
+        assert call.voice.said[-1] == lines()["again"]
+        await call.says(YES)
+        assert call.store.records() == record()
+
+
+async def test_an_objection_over_the_read_back_is_heard(tmp_path):
+    async with calling(tmp_path, mine(), "Which name?", voice=FakeTTS(seconds=0.8)) as call:
+        call.speak("hello")
+        await call.until_reading()
+        await call.says(f"{NO}, the name is wrong")
+        assert "Which name?" in call.voice.said
+        await call.says(YES)
+        assert call.store.records() == []
+
+
+async def test_a_yes_over_the_second_question_is_asked_again(tmp_path):
+    again = lines()["again"]
+    async with calling(tmp_path, mine(), voice=FakeTTS(seconds=0.8)) as call:
+        call.speak("hello")
+        await call.until_reading()
+        call.speak(YES)  # over the first question, so it is asked again
+        await call.until_said(again)
+        await asyncio.sleep(0.1)
+        await call.says(YES)  # over the second one too
+        assert call.voice.said.count(again) == 2  # no silence
+        await call.says(YES)
+        assert call.store.records() == record()
+
+
+async def test_an_objection_over_the_second_question_is_answered(tmp_path):
+    async with calling(tmp_path, mine(), "Which name?", voice=FakeTTS(seconds=0.8)) as call:
+        call.speak("hello")
+        await call.until_reading()
+        call.speak(YES)  # over the question, so it is asked again
+        await call.until_said(lines()["again"])
+        await asyncio.sleep(0.1)
+        await call.says(f"{NO}, the name is wrong")
+        assert "Which name?" in call.heard
+        await call.says(YES)
+        assert call.store.records() == []
+
+
+async def test_an_objection_sent_as_sound_over_the_read_back_is_heard(tmp_path):
+    # Sound frames go where LiveKit can throw speech away; words handed over do not.
+    replies = mine(), mine(name="Leyla")
+    voice = FakeTTS(seconds=0.6)
+    async with calling(tmp_path, *replies, voice=voice, aec_warmup_duration=None) as call:
+        mic = call.microphone()
+        mic.says("hello")
+        await call.until_reading()
+        mic.says(f"{NO}, I am Leyla")
+        await call.until_said("Leyla")
+        await call.quiet()
+        mic.says(YES)
+        await asyncio.sleep(0.3)
+        await call.quiet()
+        assert call.store.records() == record(name="Leyla")
+
+
+async def test_a_read_back_nobody_heard_opens_no_question(tmp_path):
+    async with calling(tmp_path, mine(), voice=FakeTTS(broken=("Aysel",))) as call:
+        await call.says("hello")
+        assert lines()["not_heard"] in call.heard  # no silence
+        await call.says(YES)
+        assert call.store.records() == []
+
+
+async def test_a_voice_that_hangs_does_not_block_the_call(tmp_path, monkeypatch):
+    monkeypatch.setattr(read_back, "PATIENCE", 0.5)
+    monkeypatch.setattr(read_back, "PER_CHARACTER", 0)
+    voice = FakeTTS(hangs=("Aysel",))
+    async with asyncio.timeout(10):
+        async with calling(tmp_path, mine(), "Still there?", voice=voice) as call:
+            call.speak("hello")
+            await asyncio.sleep(1)  # past the time limit
+            await call.says("hello?")
+            await call.until_said("Still there?")
+            assert call.store.records() == []
+
+
+async def test_a_yes_to_a_later_sentence_saves_nothing(tmp_path):
+    async with calling(tmp_path, mine()) as call:
+        await call.says("hello")
+        await call.session.say("Shall we call you back?")
+        await call.says(YES)
+        assert call.store.records() == []
+
+
+async def test_a_no_that_gets_no_spoken_answer_still_closes_the_question(tmp_path):
+    async with calling(tmp_path, mine(), "") as call:
+        await call.says("hello", NO, YES)
+        assert call.store.records() == []
+
+
+async def test_a_yes_without_a_start_time_is_asked_once_more(tmp_path):
+    async with calling(tmp_path, mine()) as call:
+        await call.says("hello")
+        await call.turn_without_a_start_time(YES)
+        assert call.store.records() == []
+        await call.turn_without_a_start_time(YES)
+        assert call.store.records() == record()
+
+
+async def test_a_save_that_fails_is_not_called_saved(tmp_path, monkeypatch):
+    def fail(self, draft):
+        raise sqlite3.OperationalError("attempt to write a readonly database")
+
+    monkeypatch.setattr(Store, "save", fail)
+    async with calling(tmp_path, mine()) as call:
+        await call.says("hello", YES)
+        assert lines()["not_saved"] in call.heard
+        assert lines()["saved"] not in call.heard
+
+
+async def test_a_long_read_back_gets_the_time_it_needs(tmp_path, monkeypatch):
+    monkeypatch.setattr(read_back, "PATIENCE", 0.5)  # shorter than the three sentences below
+    async with calling(tmp_path, mine(), voice=FakeTTS(seconds=0.4)) as call:
+        await call.says("hello", YES)
+        assert call.store.records() == record()
+
+
+async def test_a_correction_after_saving_changes_the_record(tmp_path):
+    replies = mine(), mine(name="Leyla"), mine(name="Leyla", another=False)
+    async with calling(tmp_path, *replies) as call:
+        await call.says("hello", YES, "the name is Leyla")
+        assert "another=false" in "".join(call.session.llm.asked)  # the model had to choose
+        await call.says(YES)
+        assert call.store.records() == record(name="Leyla")
+
+
+@pytest.mark.parametrize(
+    "detail", [{"phone": "zero five zero"}, {"name": ""}, {"name": " "}], ids=str
+)
+async def test_missing_details_are_not_read_back(tmp_path, detail):
+    async with calling(tmp_path, mine(**detail), "Say it again?") as call:
+        await call.says("hello")
+        assert "Say it again?" in call.heard
+        await call.says(YES)
+        assert call.store.records() == []
+
+
+async def test_an_objection_heard_while_the_tool_runs_goes_to_the_model(monkeypatch):
+    async def objected(session, draft, again=False):
+        session.userdata.objected = True
+        return False
+
+    monkeypatch.setattr(read_back, "ask", objected)
+    state = CallState()
+    context = SimpleNamespace(userdata=state, session=SimpleNamespace(userdata=state))
+    assert "Not saved" in await read_back.read_back(context, Draft("message", {}))
+
+
+async def test_the_read_back_tool_reads_the_draft_again(tmp_path):
+    async with calling(tmp_path, mine(), ("read_back", {})) as call:
+        await call.says("hello")
+        first = list(call.voice.said[1:])  # without the greeting
+        await call.says("say it again")
+        assert call.voice.said[1:] == first * 2
+        await call.says(YES)
+        assert call.store.records() == record()

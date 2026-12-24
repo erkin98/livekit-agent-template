@@ -1,0 +1,96 @@
+"""What main.py itself promises. Nothing here starts a worker or uses the network."""
+
+import importlib
+import logging
+import os
+import sys
+from types import SimpleNamespace
+
+import dotenv
+import pytest
+from livekit.agents import AgentSession
+
+from {{ package_name }}.utils import config
+
+KEYS = ("LIVEKIT_URL", "LIVEKIT_API_KEY", "LIVEKIT_API_SECRET", "ANTHROPIC_API_KEY")
+
+
+@pytest.fixture(autouse=True)
+def made_up_keys(monkeypatch):
+    monkeypatch.setattr(dotenv, "dotenv_values", lambda path: {})  # never your real .env
+    for key in KEYS:
+        monkeypatch.setenv(key, "made-up-for-tests-0123456789-0123456789")
+    monkeypatch.setattr(config, "VOICE", "a-voice")
+    monkeypatch.delitem(sys.modules, "main", raising=False)
+
+
+def start_main():
+    return importlib.import_module("main")
+
+
+@pytest.fixture
+def started(monkeypatch):
+    """Stands in for AgentSession.start and keeps what main.py passed to it."""
+    seen = {}
+
+    async def start(self, agent, **options):
+        seen.update(options, session=self)
+
+    monkeypatch.setattr(AgentSession, "start", start)
+    return seen
+
+
+@pytest.fixture
+def reached(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """A root logger with one new handler, and the messages that get through it."""
+    seen: list[str] = []
+    handler = logging.Handler()
+    handler.emit = lambda record: seen.append(record.getMessage())  # type: ignore[method-assign]
+    monkeypatch.setattr(logging.getLogger(), "handlers", [handler])
+    return seen
+
+
+def log_a_number():
+    logging.getLogger("livekit.agents").warning("call +994 50 123 45 67")
+
+
+@pytest.mark.parametrize("key", KEYS)
+def test_a_missing_key_stops_every_start(monkeypatch, key):
+    monkeypatch.delenv(key)
+    with pytest.raises(SystemExit, match=key):
+        start_main()
+
+
+@pytest.mark.parametrize(("local", "wanted"), [("first", "first"), ("", "second")])
+def test_the_key_files_are_read_in_order(monkeypatch, local, wanted):
+    key, files = KEYS[0], {".env.local": local, ".env": "second"}
+    monkeypatch.setenv(key, "")
+    monkeypatch.setattr(dotenv, "dotenv_values", lambda path: {key: files[path.name]})
+    start_main()
+    assert os.environ[key] == wanted  # an empty line does not hide the key in the other file
+
+
+def test_a_voice_nobody_chose_stops_every_start(monkeypatch):
+    monkeypatch.setattr(config, "VOICE", "choose-a-voice")
+    with pytest.raises(SystemExit, match="Choose a voice"):
+        start_main()
+
+
+async def test_what_main_passes_to_the_call(started):
+    await start_main().call(SimpleNamespace(room="the room"))
+    assert started["room_options"].text_input is False
+    assert started["record"] is False
+    session = started["session"]
+    assert session.options.interruption["discard_audio_if_uninterruptible"] is False
+
+
+def test_the_setup_puts_the_log_filter_on_the_handlers(reached):
+    start_main().server.setup_fnc(None)
+    log_a_number()
+    assert reached == ["call <number>"]
+
+
+async def test_each_call_filters_handlers_added_after_the_setup(started, reached):
+    await start_main().call(SimpleNamespace(room="the room"))  # LiveKit Cloud swaps handlers
+    log_a_number()
+    assert reached == ["call <number>"]

@@ -1,0 +1,95 @@
+_subdirectory: template
+_min_copier_version: "9.19.0"
+_envops:
+  undefined: jinja2.StrictUndefined
+_skip_if_exists:
+  - .env
+  - .env.local
+  - src/*/facts.md
+_message_after_copy: |
+  Created. Next: go to the new folder and follow its README.md, from `uv sync` to the first call.
+_message_after_update: |
+  Updated. Look for conflict marks and for deleted files in `git status` before you commit.
+
+project_name:
+  type: str
+  help: Name of your project
+  default: Voice Agent
+  validator: >-
+    {% if project_name | regex_search('[\x00-\x1f\x7f-\x9f\u2028\u2029]') %}Write the name on one line{% endif %}
+    {% set s = (project_name | replace('İ','I') | lower | replace('ə','e') | replace('ı','i') | replace('ö','o') | replace('ü','u') | replace('ç','c') | replace('ş','s') | replace('ğ','g') | regex_replace('[^a-z0-9]+','_')).strip('_') %}{% if not s or s[0] in '0123456789' %}Start the name with a Latin letter{% elif s | length > 50 %}Choose a shorter name{% endif %}
+
+package_name:
+  type: str
+  default: "{{ (project_name | replace('İ','I') | lower | replace('ə','e') | replace('ı','i') | replace('ö','o') | replace('ü','u') | replace('ç','c') | replace('ş','s') | replace('ğ','g') | regex_replace('[^a-z0-9]+','_')).strip('_') }}_app"
+  ask: false
+
+description:
+  type: str
+  help: What your project does, in one line (may be empty)
+  default: A voice agent that saves only after a clear yes
+  validator: >-
+    {% if description | regex_search('^\\s+\\Z|[\x00-\x1f\x7f-\x9f\u2028\u2029]') %}Write one line of text, or leave it empty{% endif %}
+
+author_name:
+  type: str
+  help: Your name, for the licence and the package (may be empty)
+  default: ""
+  validator: >-
+    {% if author_name | regex_search('^\\s+\\Z|[\x00-\x1f\x7f-\x9f\u2028\u2029]') %}Write one line of text, or leave it empty{% endif %}
+
+author_email:
+  type: str
+  help: Your email address (may be empty)
+  default: ""
+  when: "{{ author_name != '' }}"
+  validator: >-
+    {% if author_email and not author_email | regex_search("^[A-Za-z0-9_%+'-]+(\\.[A-Za-z0-9_%+'-]+)*@([A-Za-z0-9-]+\\.)+[A-Za-z0-9-]+\\Z") %}Write it like name@example.com, or leave it empty{% endif %}
+
+abilities:
+  type: str
+  help: What the agent does for a caller
+  multiselect: true
+  choices:
+    Answer common questions: question
+    Take a booking: booking
+    Take a message for a person: message
+  default: [message]
+  validator: "{% if not abilities %}Choose at least one ability{% endif %}"
+
+language:
+  type: str
+  help: Language the agent speaks
+  choices:
+    Azerbaijani: az
+    Russian: ru
+    English: en
+  default: az
+
+voice:
+  type: str
+  help: Voice id for that language, from fish.audio (you can choose one later)
+  default: choose-a-voice
+  validator: >-
+    {% if voice | length > 80 or not voice | regex_search('^[A-Za-z0-9._+-]+\\Z') %}Write only the id, without the model, or keep choose-a-voice{% endif %}
+
+repository:
+  type: str
+  help: Web address of the project, like https://github.com/me/agent (may be empty)
+  default: ""
+  validator: >-
+    {% if repository and not repository | regex_search('^https?://[A-Za-z0-9][A-Za-z0-9.-]*(:[0-9]+)?(/[A-Za-z0-9._~/%+-]*)?\\Z') %}Start with https:// and write the whole address, or leave it empty{% endif %}
+
+licence:
+  type: str
+  help: Licence of your new project
+  choices:
+    MIT: MIT
+    Apache 2.0: Apache-2.0
+    No licence: none
+  default: MIT
+
+ai_files:
+  type: bool
+  help: Add files that help AI coding tools?
+  default: true

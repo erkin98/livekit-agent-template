@@ -1,0 +1,116 @@
+"""One helper for tests that hold a whole call with the agent."""
+
+import asyncio
+import contextlib
+from typing import Any
+
+from fakes import FakeLLM
+from livekit.agents import AgentSession, StopResponse, llm
+from voice_fakes import FakeSpeaker, FakeSTT, FakeTTS, Mic
+
+from {{ package_name }}.agent.agent import (
+    TURN_HANDLING,
+    VoiceAgent,
+)
+from {{ package_name }}.agent.state import CallState
+from {{ package_name }}.storage.store import Store
+from {{ package_name }}.utils.config import lines
+
+# what every call uses, plus: end a turn where the recogniser says so, and at once
+QUICK = {
+    **TURN_HANDLING,
+    "turn_detection": "stt",
+    "endpointing": {"min_delay": 0.05, "max_delay": 0.05},
+}
+FIELDS: dict[str, dict[str, Any]] = {
+    "message": {"name": "Aysel", "phone": "0501234567", "text": "I am late"},
+    "booking": {"name": "Aysel", "phone": "0501234567", "when": "2099-12-31 19:00", "people": 4},
+}
+
+
+def take(ability: str, **changes: Any) -> tuple[str, dict[str, Any]]:
+    """The model calling an ability's tool."""
+    return f"take_{ability}", {**FIELDS[ability], **changes}
+
+
+def stored(ability: str, **changes: Any) -> dict[str, str]:
+    return {"kind": ability, **{k: str(v) for k, v in {**FIELDS[ability], **changes}.items()}}
+
+
+def word(kind: str = "yes") -> str:
+    return lines()[kind][0]
+
+
+class Call:
+    def __init__(self, session: AgentSession[CallState], agent: VoiceAgent, voice: FakeTTS):
+        self.session, self.agent, self.voice = session, agent, voice
+        self.store = agent.store
+        ear = session.stt
+        assert isinstance(ear, FakeSTT)
+        self.ear = ear
+
+    @property
+    def heard(self) -> str:
+        """Everything the agent said. The voice gets one sentence at a time."""
+        return " ".join(self.voice.said)
+
+    async def turn_without_a_start_time(self, text: str) -> None:
+        """LiveKit may not know when a turn began. Give the agent such a turn."""
+        message = llm.ChatMessage(role="user", content=[text])
+        with contextlib.suppress(StopResponse):
+            await self.agent.on_user_turn_completed(llm.ChatContext.empty(), message)
+        await self.quiet()
+
+    async def quiet(self) -> None:
+        """Wait until nobody has spoken for a moment."""
+        still = 0
+        async with asyncio.timeout(30):  # an agent that talks for ever fails the test
+            while still < 8:
+                await asyncio.sleep(0.03)
+                busy = self.session.current_speech or self.session.agent_state != "listening"
+                still = 0 if busy else still + 1
+
+    def speak(self, sentence: str) -> None:
+        self.ear.says(sentence)
+
+    async def says(self, *sentences: str) -> None:
+        for sentence in sentences:
+            self.speak(sentence)
+            await self.quiet()
+
+    async def until_said(self, words: str) -> None:
+        async with asyncio.timeout(5):
+            while words not in self.heard:
+                await asyncio.sleep(0.01)
+
+    async def until_reading(self) -> None:
+        await self.until_said("Aysel")
+        await asyncio.sleep(0.1)
+
+    def microphone(self) -> Mic:
+        """From here on the caller's words travel as sound, the way a real caller's do."""
+        mic = Mic(self.ear)
+        self.session.input.audio = mic
+        return mic
+
+
+@contextlib.asynccontextmanager
+async def calling(folder, *replies, voice=None, **options):
+    state, store, voice = CallState(), Store(folder), voice or FakeTTS()
+    async with AgentSession[CallState](
+        llm=FakeLLM(*replies),
+        stt=FakeSTT(),
+        tts=voice,
+        vad=None,
+        turn_handling=QUICK,
+        userdata=state,
+        **options,
+    ) as session:
+        session.output.audio = FakeSpeaker()
+        agent = VoiceAgent(state, store)
+        call = Call(session, agent, voice)
+        await session.start(agent)
+        await call.quiet()
+        yield call
+        # LiveKit waits two seconds for the caller's last words before it closes
+        asyncio.get_running_loop().call_later(0.05, call.ear.finishes, "")

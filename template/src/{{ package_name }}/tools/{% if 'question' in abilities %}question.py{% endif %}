@@ -1,0 +1,15 @@
+from importlib.resources import files
+
+from livekit.agents import RunContext, function_tool
+
+from ..agent.state import CallState
+
+
+@function_tool
+async def business_info(context: RunContext[CallState]) -> str:
+    """Facts about the business: hours, address, common questions. Call it before you answer one."""
+    facts = files(__package__.rpartition(".")[0]) / "facts.md"
+    return facts.read_text(encoding="utf-8")
+
+
+tool = business_info

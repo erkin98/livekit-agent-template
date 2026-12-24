@@ -1,0 +1,67 @@
+"""Checks the keys, then starts the agent: uv run main.py dev"""
+
+import os
+import sys
+from pathlib import Path
+
+from dotenv import dotenv_values
+from livekit.agents import AgentServer, AgentSession, JobContext, JobProcess, cli
+from livekit.agents.voice.room_io import RoomOptions
+
+from {{ package_name }}.agent.agent import (
+    TURN_HANDLING,
+    VoiceAgent,
+)
+from {{ package_name }}.agent.state import CallState
+from {{ package_name }}.models import (
+    llm,
+    stt,
+    tts,
+)
+from {{ package_name }}.storage.store import Store
+from {{ package_name }}.utils import redact
+from {{ package_name }}.utils.config import (
+    VOICE,
+)
+
+# At the top, not under __main__: `python -m livekit.agents start` only imports this file.
+HERE = Path(__file__).parent
+for file in (".env.local", ".env"):  # `lk app env -w` writes the first one
+    for key, value in dotenv_values(HERE / file).items():
+        if value and not os.environ.get(key):  # an empty line must not hide a real key
+            os.environ[key] = value
+KEYS = ("LIVEKIT_URL", "LIVEKIT_API_KEY", "LIVEKIT_API_SECRET", "ANTHROPIC_API_KEY")
+if missing := [key for key in KEYS if not os.getenv(key)]:
+    sys.exit(f"Missing keys: {', '.join(missing)}. Copy .env.example to .env and fill them in.")
+if VOICE == "choose-a-voice":
+    sys.exit("Choose a voice: set VOICE in utils/config.py.")
+
+
+def prepare(process: JobProcess) -> None:
+    redact.install()  # here, because the log handlers don't exist before
+
+
+server = AgentServer(setup_fnc=prepare)
+
+
+@server.rtc_session()
+async def call(ctx: JobContext) -> None:
+    redact.install()  # again: LiveKit Cloud swaps in a new log handler after the setup
+    state = CallState()
+    session = AgentSession[CallState](
+        stt=stt.build(),
+        llm=llm.build(),
+        tts=tts.build(),
+        turn_handling=TURN_HANDLING,
+        userdata=state,
+    )
+    await session.start(
+        VoiceAgent(state, Store()),
+        room=ctx.room,
+        room_options=RoomOptions(text_input=False),  # typed text would pass by the save rule
+        record=False,
+    )
+
+
+if __name__ == "__main__":
+    cli.run_app(server)

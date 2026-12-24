@@ -1,0 +1,23 @@
+from livekit.agents import RunContext, function_tool
+
+from ..agent.state import CallState
+from .read_back import offer
+
+
+@function_tool
+async def take_message(
+    context: RunContext[CallState], name: str, phone: str, text: str, another: bool | None = None
+) -> str:
+    """Take or correct a message for a person. It is read back, and saved only after a yes.
+
+    Args:
+        name: the caller's name
+        phone: the number to call back, in digits
+        text: what to pass on, in the caller's words
+        another: only when a message was already saved in this call. False changes that
+            message, True makes a second one
+    """
+    return await offer(context, "message", {"name": name, "phone": phone, "text": text}, another)
+
+
+tool = take_message

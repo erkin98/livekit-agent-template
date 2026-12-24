@@ -1,0 +1,34 @@
+[project]
+name = "{{ package_name | replace('_', '-') }}"
+version = "0.1.0"
+{%- if description %}
+description = {{ description | to_json(ensure_ascii=False) }}
+{%- endif %}
+requires-python = ">=3.12"
+{%- if author_name %}
+authors = [{ name = {{ author_name | to_json(ensure_ascii=False) }}{% if author_email %}, email = "{{ author_email }}"{% endif %} }]
+{%- endif %}
+dependencies = ["livekit-agents[anthropic]==1.9.6", "python-dotenv"]
+{%- if repository %}
+
+[project.urls]
+Repository = "{{ repository }}"
+{%- endif %}
+
+[dependency-groups]
+dev = ["mypy", "pytest", "pytest-asyncio", "ruff"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/{{ package_name }}"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]  # the tests import main.py
+
+[tool.mypy]
+files = ["main.py", "src", "tests"]

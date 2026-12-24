@@ -1,0 +1,102 @@
+import asyncio
+import gc
+import logging
+from importlib.resources import files
+
+import pytest
+from calls import calling, take, word
+from fakes import FakeLLM
+from livekit.agents import AgentSession, APIError
+
+from {{ package_name }}.agent.agent import VoiceAgent
+from {{ package_name }}.agent.state import CallState
+from {{ package_name }}.storage.store import Store
+from {{ package_name }}.utils.config import (
+    ABILITIES,
+    lines,
+)
+from {{ package_name }}.utils.redact import Redact
+
+SAVING = [a for a in ABILITIES if a != "question"]
+
+
+async def test_the_agent_greets_the_caller_first(tmp_path):
+    state = CallState()
+    async with AgentSession[CallState](llm=FakeLLM(), userdata=state) as session:
+        started = await session.start(VoiceAgent(state, Store(tmp_path)), capture_run=True)
+        started.expect.next_event().is_agent_handoff()
+        said = started.expect.next_event().is_message(role="assistant").event().item
+        assert said.text_content == lines()["greeting"]
+        started.expect.no_more_events()
+
+
+@pytest.mark.skipif("question" not in ABILITIES, reason="questions not chosen")
+async def test_a_question_is_answered_from_the_facts_file(tmp_path):
+    package = files("{{ package_name }}")
+    facts = (package / "facts.md").read_text(encoding="utf-8")
+    async with calling(tmp_path, ("business_info", {}), "We open at ten.") as call:
+        await call.says("when do you open?")
+        assert facts in call.session.llm.asked[-1]
+        assert "We open at ten." in call.voice.said
+
+
+async def test_a_model_that_fails_does_not_leave_silence(tmp_path):
+    async with calling(tmp_path, APIError("overloaded", retryable=False)) as call:
+        await call.says("hello")
+        assert lines()["failed"] in call.heard
+
+
+def test_the_log_hides_what_was_said(caplog):
+    caplog.handler.addFilter(Redact())
+    log = logging.getLogger("livekit.agents")
+    log.warning("turn", extra={"lk.pii.user_input": "I am Aysel"})
+    log.warning("call me on +994 50 123 45 67")
+    private = "Aysel, 0501234567"
+    try:
+        raise ValueError(private)
+    except ValueError:
+        log.exception("failed")
+    seen = caplog.text + str([vars(record) for record in caplog.records])
+    assert "failed" in seen and "ValueError" in seen
+    assert "Aysel" not in seen and "45 67" not in seen and "0501234567" not in seen
+
+
+def test_a_badly_written_log_call_does_not_break_the_caller(caplog):
+    caplog.handler.addFilter(Redact())
+    logging.getLogger("some.library").warning("%d items", "many")
+    assert "could not be put together" in caplog.text
+
+
+async def test_the_log_hides_what_asyncio_reports(caplog):
+    caplog.handler.addFilter(Redact())
+
+    private = "Aysel at 0501234567"
+
+    async def lost():
+        raise RuntimeError(f"could not reach {private}")
+
+    asyncio.create_task(lost())  # nobody waits for it, like a forgotten task
+    asyncio.get_running_loop().call_soon(int, "Aysel")  # a callback that fails
+    await asyncio.sleep(0.01)
+    gc.collect()
+    seen = caplog.text + str([vars(record) for record in caplog.records])
+    assert "never retrieved" in seen and "Exception in callback" in seen
+    assert "Aysel" not in seen and "0501234567" not in seen
+
+
+@pytest.mark.skipif(not SAVING, reason="no ability that saves")
+async def test_a_whole_call_leaves_no_name_or_number_in_the_log(tmp_path, monkeypatch, caplog):
+    caplog.set_level(logging.DEBUG)
+    caplog.handler.addFilter(Redact())
+    name, number = "Zumrud", "055 987 65 43"
+
+    def fail(self, draft):
+        raise ValueError(f"could not save {draft.fields}")  # an error that quotes the caller
+
+    monkeypatch.setattr(Store, "save", fail)
+    async with calling(tmp_path, take(SAVING[0], name=name, phone=number)) as call:
+        await call.says(f"I am {name}, {number}", word())
+        assert lines()["not_saved"] in call.heard
+    seen = caplog.text + str([vars(record) for record in caplog.records])
+    assert "saving failed" in seen
+    assert name not in seen and "987 65 43" not in seen

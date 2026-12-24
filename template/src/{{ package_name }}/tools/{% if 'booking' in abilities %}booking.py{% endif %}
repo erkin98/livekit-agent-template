@@ -1,0 +1,42 @@
+from datetime import datetime
+
+from livekit.agents import RunContext, function_tool
+
+from ..agent.state import CallState
+from .read_back import offer
+
+FORMAT = "%Y-%m-%d %H:%M"
+
+
+@function_tool
+async def take_booking(
+    context: RunContext[CallState],
+    name: str,
+    phone: str,
+    when: str,
+    people: int,
+    another: bool | None = None,
+) -> str:
+    """Take or correct a booking. It is read back, and saved only after a yes.
+
+    Args:
+        name: the caller's name
+        phone: the caller's number, in digits
+        when: day and time, written as 2026-12-31 19:00
+        people: how many people
+        another: only when a booking was already saved in this call. False changes that
+            booking, True makes a second one
+    """
+    try:
+        time = datetime.strptime(when, FORMAT)
+    except ValueError:
+        return "Not saved. Write `when` as 2026-12-31 19:00; ask the caller if the hour is missing."
+    if time <= datetime.now():  # the server's clock, so set TZ
+        return "Not saved. That time has passed. Check the date, or ask the caller."
+    if people < 1:
+        return "Not saved. Ask the caller for how many people."
+    fields = {"name": name, "phone": phone, "when": time.strftime(FORMAT), "people": str(people)}
+    return await offer(context, "booking", fields, another)
+
+
+tool = take_booking

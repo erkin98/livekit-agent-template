@@ -1,0 +1,69 @@
+"""The words that count as yes, when a yes counts, and what gets written. No call, no model."""
+
+import pytest
+
+from {{ package_name }}.agent.save_rule import (
+    is_yes,
+    judge,
+)
+from {{ package_name }}.agent.state import (
+    Draft,
+    Question,
+)
+from {{ package_name }}.storage.store import (
+    AlreadyBooked,
+    Store,
+)
+
+FIELDS = {"name": "Aysel", "phone": "050 123 45 67", "when": "2099-12-31 19:00"}
+YES, COURTESY = frozenset({"yes"}), frozenset({"please"})
+
+
+def test_only_agreement_with_or_without_courtesy_is_a_yes():
+    assert is_yes("Yes.", YES, COURTESY) and is_yes("yes please", YES, COURTESY)
+    for said in ("please", "yes, but at eight", "yes?", "yes؟", "yes？", "yes;", ""):
+        assert not is_yes(said, YES, COURTESY)
+
+
+def test_a_yes_begun_before_the_question_ended_is_asked_again():
+    question = Question(Draft("booking", FIELDS), asked_at=10.0)
+    assert judge(question, True, 9.0) == "ask again"
+    assert judge(question, True, 10.5) == "save"
+
+
+def test_a_yes_without_a_start_time_is_asked_again_only_once():
+    draft = Draft("booking", FIELDS)
+    assert judge(Question(draft, asked_at=10.0), True, None) == "ask again"
+    assert judge(Question(draft, asked_at=10.0, asked_twice=True), True, None) == "save"
+
+
+def test_anything_else_goes_to_the_model():
+    question = Question(Draft("booking", FIELDS), asked_at=10.0)
+    assert judge(question, False, 11.0) == "to the model"
+    assert judge(None, True, 11.0) == "to the model"
+
+
+def test_the_same_draft_is_stored_once(tmp_path):
+    draft = Draft("message", FIELDS)
+    Store(tmp_path).save(draft)
+    Store(tmp_path).save(draft)
+    assert Store(tmp_path).records() == [{"kind": "message", **FIELDS}]
+
+
+def test_one_phone_and_time_can_be_booked_once(tmp_path):
+    Store(tmp_path).save(Draft("booking", FIELDS))
+    with pytest.raises(AlreadyBooked):
+        Store(tmp_path).save(Draft("booking", {**FIELDS, "phone": "+994501234567"}))
+    Store(tmp_path).save(Draft("message", FIELDS))
+    Store(tmp_path).save(Draft("message", FIELDS))  # messages have no such limit
+    assert len(Store(tmp_path).records()) == 3
+
+
+def test_a_corrected_booking_frees_its_old_time(tmp_path):
+    store, first = Store(tmp_path), Draft("booking", FIELDS)
+    later = {**FIELDS, "when": "2099-12-31 20:00"}
+    store.save(first)
+    store.save(Draft("booking", later, id=first.id))
+    with pytest.raises(AlreadyBooked):
+        store.save(Draft("booking", later))
+    store.save(Draft("booking", FIELDS))

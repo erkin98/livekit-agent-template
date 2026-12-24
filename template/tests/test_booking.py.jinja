@@ -1,0 +1,61 @@
+"""One phone and time are booked once, and a correction changes the booking."""
+
+import pytest
+from calls import calling, stored, take, word
+
+from {{ package_name }}.utils.config import (
+    ABILITIES,
+    lines,
+)
+
+pytestmark = pytest.mark.skipif("booking" not in ABILITIES, reason="bookings not chosen")
+YES = word()
+LATER = "2099-12-31 20:00"
+
+
+async def test_the_same_phone_and_time_are_booked_once(tmp_path):
+    async with calling(tmp_path, take("booking")) as call:
+        await call.says("hello", YES)
+    # the caller rings again, for example after a dropped call
+    again = take("booking", name="Leyla", phone="+994 50 123 45 67")
+    async with calling(tmp_path, again) as call:
+        await call.says("hello", YES)
+        assert lines()["already"] in call.heard
+        assert call.store.records() == [stored("booking")]
+
+
+async def test_a_correction_after_saving_changes_the_booking(tmp_path):
+    first = take("booking")
+    unsure = take("booking", when=LATER)
+    change = take("booking", when=LATER, another=False)
+    async with calling(tmp_path, first, unsure, change) as call:
+        await call.says("hello", YES, "but at eight please")
+        assert "another=false" in "".join(call.session.llm.asked)  # the model was asked to choose
+        assert lines()["change_booking"].split(":")[0] in call.heard
+        await call.says(YES)
+        assert call.store.records() == [stored("booking", when=LATER)]
+
+
+async def test_a_correction_says_which_booking_it_changes(tmp_path):
+    second = take("booking", when=LATER, another=True)
+    async with calling(tmp_path, take("booking"), second, take("booking", people=2)) as call:
+        await call.says("hello", YES, "and one more at eight", YES, "the first one is for two")
+        told = call.session.llm.asked[-1].splitlines()[-1]  # only the last one can be changed
+        assert LATER in told and "can't be changed" in told
+
+
+async def test_a_second_booking_is_kept_apart(tmp_path):
+    second = take("booking", when=LATER, another=True)
+    async with calling(tmp_path, take("booking"), second) as call:
+        await call.says("hello", YES, "and one more at eight", YES)
+        assert call.store.records() == [stored("booking"), stored("booking", when=LATER)]
+
+
+@pytest.mark.parametrize(
+    "detail", [{"when": "Friday at 7"}, {"when": "2020-01-01 10:00"}, {"people": 0}], ids=str
+)
+async def test_details_that_make_no_sense_are_not_read_back(tmp_path, detail):
+    async with calling(tmp_path, take("booking", **detail), "Say it again?") as call:
+        await call.says("hello", YES)
+        assert "Say it again?" in call.voice.said
+        assert call.store.records() == []

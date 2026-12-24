@@ -1,0 +1,122 @@
+import asyncio
+from datetime import date
+
+import pytest
+from calls import FIELDS
+from livekit.agents import llm as agents_llm
+
+from {{ package_name }}.models import (
+    llm,
+    stt,
+    tts,
+)
+from {{ package_name }}.tools.read_back import repeat
+from {{ package_name }}.utils.config import (
+    ABILITIES,
+    LANGUAGE,
+    VOICE,
+    is_agreement,
+    lines,
+    system_prompt,
+)
+
+# the sentences read back to the caller, one for each thing that can be saved
+SAVING = [a for a in ABILITIES if a != "question"]
+READ_BACKS = [prefix + a for a in SAVING for prefix in ("", "change_")]
+
+
+def test_every_read_back_has_all_the_details():
+    for kind in READ_BACKS:
+        fields = FIELDS[kind.removeprefix("change_")]
+        sentence = lines()[kind].format(**fields)
+        assert all(str(value) in sentence for value in fields.values())
+
+
+def test_agreement_with_courtesy_is_a_yes():
+    says = lines()
+    yes, thanks, no = says["yes"][0], says["courtesy"][0], says["no"][0]
+    assert is_agreement(yes.capitalize() + ".")
+    assert is_agreement(f"{yes}, {thanks}")
+    for other in (thanks, f"{yes}, 20:00", f"{yes} {no}", f"{yes}?"):
+        assert not is_agreement(other)
+
+
+async def test_the_network_is_blocked():
+    with pytest.raises(RuntimeError, match="network"):
+        await asyncio.open_connection("127.0.0.1", 1)
+
+
+def test_the_word_lists_can_match():
+    for kind in ("yes", "no", "courtesy"):
+        for one in lines()[kind]:
+            assert one == " ".join(one.lower().split())  # "OK" would never match
+
+
+NATURAL = {
+    "az": ("Bəli, yadda saxlayın.", "çox sağ olun, bəli", "yadda saxlamayın"),
+    "ru": ("Да, сохраните.", "да, большое спасибо", "не сохраните"),
+    "en": ("Yes, save it.", "yes, I confirm", "don't save it"),
+}
+
+
+def test_an_answer_in_the_words_of_the_question_is_a_yes():
+    *agreed, refused = NATURAL[LANGUAGE]
+    assert all(is_agreement(said) for said in agreed)
+    assert not is_agreement(refused)
+
+
+def test_speech_and_voice_get_the_language(monkeypatch):
+    for key in ("LIVEKIT_API_KEY", "LIVEKIT_API_SECRET"):
+        monkeypatch.setenv(key, "made-up-for-tests-0123456789-0123456789")
+    ear, voice = stt.build()._opts, tts.build()._opts
+    assert ear.language == LANGUAGE
+    assert ear.extra_kwargs == {"language_hints": [LANGUAGE], "language_hints_strict": True}
+    assert (voice.language, voice.voice) == (LANGUAGE, VOICE)
+
+
+def test_the_model_knows_the_date():
+    assert str(date.today()) in system_prompt()
+
+
+@pytest.fixture
+def request_to_claude(monkeypatch):
+    """Sends a conversation through the real client and returns the request, which goes nowhere."""
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "made-up")
+    model, sent = llm.build(), {}
+
+    async def create(**request):
+        sent.update(request)
+        raise RuntimeError("nothing is sent")
+
+    monkeypatch.setattr(model._client.messages, "create", create)
+
+    async def request(conversation):
+        with pytest.raises(Exception, match="nothing is sent|onnection"):
+            async for _ in model.chat(chat_ctx=conversation, tools=[repeat]):
+                pass
+        return sent
+
+    return request
+
+
+async def test_the_model_may_call_only_one_tool_at_a_time_and_does_not_think(request_to_claude):
+    sent = await request_to_claude(agents_llm.ChatContext.empty())
+    assert sent["tool_choice"]["disable_parallel_tool_use"] is True
+    assert sent["thinking"] == {"type": "disabled"}
+
+
+async def test_a_request_never_ends_with_the_agents_own_words(request_to_claude):
+    conversation = agents_llm.ChatContext.empty()
+    conversation.add_message(role="user", content="no, the name is wrong")
+    conversation.add_message(role="assistant", content="Do you confirm: yes or no?")
+    sent = await request_to_claude(conversation)
+    assert [message["role"] for message in sent["messages"]] == ["user", "assistant", "user"]
+    assert len(conversation.items) == 2  # the call's own history stays as it was
+
+
+@pytest.mark.skipif(LANGUAGE != "en", reason="English not chosen")
+def test_a_question_without_its_mark_is_not_a_yes():
+    for said in ("is that right", "is that correct", "you sure"):
+        assert not is_agreement(said)
+    for said in ("that's right", "yes, thank you very much", "Right, thanks."):
+        assert is_agreement(said)
