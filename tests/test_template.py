@@ -345,6 +345,9 @@ def test_empty_answers_leave_no_trace(tmp_path, abilities):
     for name in ("README.md", "pyproject.toml", "AGENTS.md"):
         assert "\n\n\n" not in (tmp_path / name).read_text()
     assert not (tmp_path / "LICENSE").exists()
+    # the template's own licence asks for this, whatever the answers are
+    notice = " ".join((tmp_path / "THIRD_PARTY_NOTICES.md").read_text().split())
+    assert " ".join((TEMPLATE / "LICENSE").read_text().split()) in notice
 
 
 def test_the_files_for_ai_tools_come_and_go(tmp_path):

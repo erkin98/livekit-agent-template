@@ -1,7 +1,7 @@
 # LiveKit voice-agent template
 
 [![Tests](https://github.com/erkin98/livekit-agent-template/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/erkin98/livekit-agent-template/actions/workflows/ci.yml)
-[![Licence: MIT-0](https://img.shields.io/badge/licence-MIT--0-blue)](LICENSE)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 Creates a voice agent, built with [LiveKit Agents](https://docs.livekit.io/agents/). It speaks
 Azerbaijani, Russian or English. It can answer common questions, take a booking and take a
@@ -81,5 +81,5 @@ need two releases: Git tags like `v0.1.0`.
 
 ## Licence
 
-[MIT-0](LICENSE): use this template for anything, no credit needed. A project you
-make with it is yours, under the licence you choose in the questions.
+[MIT](LICENSE). A new project contains code of this template, so it gets a `THIRD_PARTY_NOTICES.md` with this
+licence: keep that file. Your own code is yours, under the licence you choose in the questions.
