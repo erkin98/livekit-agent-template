@@ -1,5 +1,8 @@
 # LiveKit voice-agent template
 
+[![Tests](https://github.com/erkin98/livekit-agent-template/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/erkin98/livekit-agent-template/actions/workflows/ci.yml)
+[![Licence: MIT-0](https://img.shields.io/badge/licence-MIT--0-blue)](LICENSE)
+
 Creates a voice agent, built with [LiveKit Agents](https://docs.livekit.io/agents/). It speaks
 Azerbaijani, Russian or English. It can answer common questions, take a booking and take a
 message. It reads back what it is about to save, and saves nothing without a clear yes.
@@ -74,4 +77,9 @@ earlier answers filled in, so you can also change an answer, for example the lan
 The tests make projects and run the checks in them, so they take many minutes. The two update tests
 need two releases: Git tags like `v0.1.0`.
 
-Projects made from this template belong to their owners. [CHANGELOG.md](CHANGELOG.md) lists the releases.
+[CHANGELOG.md](CHANGELOG.md) lists the releases.
+
+## Licence
+
+[MIT-0](LICENSE): use this template for anything, no credit needed. A project you
+make with it is yours, under the licence you choose in the questions.

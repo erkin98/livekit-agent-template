@@ -1,2 +1,18 @@
+# Python
 __pycache__/
+*.egg-info/
+.venv/
+
+# Tools
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Keys: only the example in template/ belongs to Git
+.env
+.env.local
+
+# Editors and systems
+.idea/
+.vscode/
+.DS_Store
