@@ -21,7 +21,7 @@ from {{ package_name }}.utils.config import (
 )
 
 # the sentences read back to the caller, one for each thing that can be saved
-SAVING = [a for a in ABILITIES if a != "question"]
+SAVING = [a for a in ABILITIES if a in lines()]  # the others have nothing to read back
 READ_BACKS = [prefix + a for a in SAVING for prefix in ("", "change_")]
 
 

@@ -34,7 +34,7 @@ def started(monkeypatch):
     seen = {}
 
     async def start(self, agent, **options):
-        seen.update(options, session=self)
+        seen.update(options, session=self, agent=agent)
 
     monkeypatch.setattr(AgentSession, "start", start)
     return seen
@@ -77,9 +77,12 @@ def test_a_voice_nobody_chose_stops_every_start(monkeypatch):
 
 
 async def test_what_main_passes_to_the_call(started):
-    await start_main().call(SimpleNamespace(room="the room"))
+    main = start_main()
+    await main.call(SimpleNamespace(room="the room"))
     assert started["room_options"].text_input is False
+    assert started["room_options"].delete_room_on_close is True
     assert started["record"] is False
+    assert started["agent"].store.path == main.HERE / "data" / "records.db"  # from any folder
     session = started["session"]
     assert session.options.interruption["discard_audio_if_uninterruptible"] is False
 

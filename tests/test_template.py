@@ -105,7 +105,15 @@ BREAKS = {
         "PATIENCE",
         "long_read_back",
     ),
-    "empty details accepted": (ASK, "if not value.strip()", "if False", "missing_details"),
+    "empty details accepted": (ASK, "if not any(map(str.isalnum, value))", "if False", "missing_details"),
+    "saved but not heard": (ASK, "if not await is_heard_whole", "if False and await is_heard_whole", "not_hear_whole"),
+    "an early objection gets no answer": (
+        ASK,
+        "if context.speech_handle.interrupted:",
+        "if False:",
+        "early_in_a_long",
+    ),
+    "records in another folder": ("main.py", 'Store(HERE / "data")', "Store()", "what_main_passes"),
     "past dates accepted": (BOOKING, "time <= datetime.now()", "False", "make_no_sense"),
     "a bad log call breaks the caller": (REDACT, "except Exception:", "except OSError:", "badly_written"),
     "typed text on": (

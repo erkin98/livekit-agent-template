@@ -56,9 +56,12 @@ async def call(ctx: JobContext) -> None:
         userdata=state,
     )
     await session.start(
-        VoiceAgent(state, Store()),
+        VoiceAgent(state, Store(HERE / "data")),
         room=ctx.room,
-        room_options=RoomOptions(text_input=False),  # typed text would pass by the save rule
+        room_options=RoomOptions(
+            text_input=False,  # typed text would pass by the save rule
+            delete_room_on_close=True,  # hang up when the voice or the recogniser is gone
+        ),
         record=False,
     )
 

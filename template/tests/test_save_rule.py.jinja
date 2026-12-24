@@ -19,7 +19,7 @@ from {{ package_name }}.utils.config import (
     lines,
 )
 
-SAVING = [a for a in ABILITIES if a != "question"]
+SAVING = [a for a in ABILITIES if a in lines()]  # the others have nothing to read back
 pytestmark = pytest.mark.skipif(not SAVING, reason="no ability that saves")
 ABILITY = SAVING[0] if SAVING else ""
 YES, NO = word(), word("no")
@@ -90,6 +90,17 @@ async def test_an_objection_over_the_read_back_is_heard(tmp_path):
         await call.until_reading()
         await call.says(f"{NO}, the name is wrong")
         assert "Which name?" in call.voice.said
+        await call.says(YES)
+        assert call.store.records() == []
+
+
+async def test_an_objection_early_in_a_long_read_back_is_answered(tmp_path):
+    # LiveKit gives up on an interrupted reply after five seconds, and the tool with it
+    async with calling(tmp_path, mine(), "Which name?", voice=FakeTTS(seconds=2.5)) as call:
+        call.speak("hello")
+        await call.until_reading()
+        await call.says(f"{NO}, the name is wrong")
+        assert "Which name?" in call.heard
         await call.says(YES)
         assert call.store.records() == []
 
@@ -210,12 +221,23 @@ async def test_a_correction_after_saving_changes_the_record(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "detail", [{"phone": "zero five zero"}, {"name": ""}, {"name": " "}], ids=str
+    "detail",
+    [{"phone": "zero five zero"}, {"name": ""}, {"name": " "}, {"name": "\u200b"}],
+    ids=str,
 )
 async def test_missing_details_are_not_read_back(tmp_path, detail):
     async with calling(tmp_path, mine(**detail), "Say it again?") as call:
         await call.says("hello")
         assert "Say it again?" in call.heard
+        await call.says(YES)
+        assert call.store.records() == []
+
+
+@pytest.mark.parametrize("name", ["~~not~~ Aysel", "[Aysel](0559876543)", "Aysel 🌸", "a" * 501])
+async def test_what_the_caller_would_not_hear_whole_is_not_read_back(tmp_path, name):
+    async with calling(tmp_path, mine(name=name), "In other words?") as call:
+        await call.says("hello")
+        assert "In other words?" in call.heard
         await call.says(YES)
         assert call.store.records() == []
 
@@ -227,7 +249,11 @@ async def test_an_objection_heard_while_the_tool_runs_goes_to_the_model(monkeypa
 
     monkeypatch.setattr(read_back, "ask", objected)
     state = CallState()
-    context = SimpleNamespace(userdata=state, session=SimpleNamespace(userdata=state))
+    context = SimpleNamespace(
+        userdata=state,
+        session=SimpleNamespace(userdata=state),
+        speech_handle=SimpleNamespace(interrupted=False),
+    )
     assert "Not saved" in await read_back.read_back(context, Draft("message", {}))
 
 

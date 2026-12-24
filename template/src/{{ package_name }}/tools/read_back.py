@@ -1,9 +1,11 @@
 import asyncio
 import contextlib
 import re
+from collections.abc import AsyncIterator
 from dataclasses import replace
 
 from livekit.agents import AgentSession, RunContext, StopResponse, function_tool
+from livekit.agents.voice.transcription.filters import filter_emoji, filter_markdown
 
 from ..agent.state import CallState, Draft, Question
 from ..utils.config import lines
@@ -11,6 +13,7 @@ from ..utils.config import lines
 # A voice that hangs would block the whole call. A long text gets more time.
 PATIENCE = 10.0  # seconds
 PER_CHARACTER = 0.12  # seconds; speech needs about 0.07
+LONGEST = 500  # characters in one detail; the caller has to hear them all without a break
 
 
 async def ask(session: AgentSession[CallState], draft: Draft, again: bool = False) -> bool:
@@ -45,18 +48,34 @@ async def read_back(context: RunContext[CallState], draft: Draft) -> str:
     """Returns text only when the model has to go on."""
     context.userdata.draft = draft
     if not await ask(context.session, draft) and context.userdata.objected:
+        if context.speech_handle.interrupted:  # then LiveKit drops what this tool returns
+            context.session.generate_reply()
+            raise StopResponse()
         return "Not saved. The caller said something else during the read-back: act on it."
     raise StopResponse()
+
+
+async def is_heard_whole(text: str) -> bool:
+    """LiveKit takes markup and emoji out of what it says, but we save what the model wrote."""
+
+    async def whole() -> AsyncIterator[str]:
+        yield text
+
+    return text == "".join([part async for part in filter_emoji(filter_markdown(whole()))])
 
 
 async def offer(
     context: RunContext[CallState], kind: str, fields: dict[str, str], another: bool | None
 ) -> str:
     """Every ability that saves ends here: check the details, then read them back."""
-    if missing := [name for name, value in fields.items() if not value.strip()]:
+    if missing := [name for name, value in fields.items() if not any(map(str.isalnum, value))]:
         return f"Not saved. Ask the caller for: {', '.join(missing)}."
     if "phone" in fields and len(re.sub(r"\D", "", fields["phone"])) < 7:
         return "Not saved. Write the whole phone number in digits."
+    if max(map(len, fields.values())) > LONGEST:
+        return f"Not saved. Make it shorter: at most {LONGEST} characters for each detail."
+    if not await is_heard_whole(lines()[kind].format(**fields)):
+        return "Not saved. Write the details in plain words, without markup, lists or emoji."
     saved = context.userdata.saved.get(kind)
     if saved and another is None:
         return (

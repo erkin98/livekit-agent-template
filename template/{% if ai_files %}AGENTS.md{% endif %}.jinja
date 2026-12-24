@@ -20,11 +20,13 @@ These need the four keys from `.env.example` in `.env`: `uv run main.py console`
   `ABILITIES` in `utils/config.py`, its two sentences (`<ability>` and
   `change_<ability>`) in `prompts/<language>/lines.toml`, and sample
   fields in `tests/calls.py`.
+- An ability that only answers is one file in `tools/` with `tool = <its function>`, and its name in `ABILITIES`.
 - Test saving with whole calls, as in `tests/test_save_rule.py`. `session.run` never reaches the code that
   saves. Words handed to the recogniser skip the place where LiveKit drops speech: send sound for that.
 - Keep the key check at the top of `main.py`: some ways of starting only import the file.
 - Never log a name, a number or what was said. The log filter hides private fields, phone numbers and error
-  texts, but it can't recognise a name.
+  texts, but it can't recognise a name. It works inside a call, not in the worker around it: with phone calls,
+  don't let LiveKit put the caller's number into the room's name.
 - Keep the `__init__.py` files empty.
 - Never read or print `.env`.
 

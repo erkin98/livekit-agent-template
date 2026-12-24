@@ -4,7 +4,7 @@ import logging
 import re
 import traceback
 
-PHONE = re.compile(r"\+?\d(?:[\s().-]*\d){5,}")
+PHONE = re.compile(r"\+?\d(?:[\s()./_,\u2010-\u2015-]*\d){5,}")
 
 
 class Redact(logging.Filter):

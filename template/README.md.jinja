@@ -77,7 +77,8 @@ One phone number can book one time only once. "But at eight" after a booking cha
 {% if 'question' in abilities %}
 ## Facts for callers
 
-Write your own in `src/{{ package_name }}/facts.md`. An update of the template leaves that file alone.
+Write your own in `src/{{ package_name }}/facts.md`. An update of the template leaves that file alone,
+unless you stop choosing this ability: then the file is deleted.
 {% endif %}
 ## Use another language
 
@@ -99,7 +100,8 @@ Commit everything first. Then:
     uvx copier update
 
 It asks the questions again, with your earlier answers filled in. So this is also the way to change an
-answer. Look for conflict marks and deleted files in `git status`.
+answer. Look for conflict marks and deleted files in `git status`: files that belong only to the old answer,
+such as the texts of the old language, are deleted with your edits in them.
 
 ## About this project
 

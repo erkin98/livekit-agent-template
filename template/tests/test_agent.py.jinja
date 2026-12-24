@@ -17,7 +17,7 @@ from {{ package_name }}.utils.config import (
 )
 from {{ package_name }}.utils.redact import Redact
 
-SAVING = [a for a in ABILITIES if a != "question"]
+SAVING = [a for a in ABILITIES if a in lines()]  # the others have nothing to read back
 
 
 async def test_the_agent_greets_the_caller_first(tmp_path):

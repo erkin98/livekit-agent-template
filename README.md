@@ -54,7 +54,7 @@ LiveKit Cloud project, an Anthropic key and a voice id.
       prompts/<language>/ the instructions and the fixed sentences
       models/             speech recognition, language model, voice
       storage/            the only code that saves
-      utils/              settings, and the filter that keeps names and numbers out of the log
+      utils/              settings, and the filter that hides private fields and phone numbers in the log
       facts.md            what the agent may tell callers, if it answers questions
     tests/                whole calls with made-up speech and a made-up model
 
