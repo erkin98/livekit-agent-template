@@ -9,7 +9,7 @@ A [Copier](https://copier.readthedocs.io) template for LiveKit voice agents in P
 You need [uv](https://docs.astral.sh/uv/) and Git.
 
 ```bash
-uvx copier copy gh:erkin98/livekit-agent-template my-agent
+uvx copier copy https://github.com/erkin98/livekit-agent-template my-agent
 ```
 
 It asks a few questions and creates the project. The project's own README says how to run it.
