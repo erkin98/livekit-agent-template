@@ -11,7 +11,7 @@ workflow for GitHub.
 
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git. Two commands:
 
-    uvx copier copy gh:<owner>/livekit-agent-template my-agent
+    uvx copier copy gh:erkin98/livekit-agent-template my-agent
     cd my-agent && uv sync && uv run pytest
 
 Then follow `README.md` in the new folder. It leads to the first conversation. For that you need a free
