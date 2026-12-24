@@ -10,5 +10,5 @@ not_saved = "Bağışlayın, yadda saxlaya bilmədim."
 failed = "Bağışlayın, alınmadı. Bir də deyin, zəhmət olmasa."
 not_heard = "Bağışlayın, alınmadı. Bunu hələ yadda saxlamamışam. Bir də cəhd edək?"
 no = ["yox", "xeyr"]
-yes = ["bəli", "hə", "düzdür", "doğrudur", "əlbəttə", "saxlayın", "yadda saxlayın", "təsdiq edirəm"]
+yes = ["bəli", "hə", "düzdür", "doğrudur", "əlbəttə", "saxlayın", "yadda saxlayın", "təsdiq edirəm", "düzgündür", "hər şey düzdür", "elədir", "razıyam", "saxla", "yadda saxla"]
 courtesy = ["çox sağ olun", "sağ olun", "çox sağ ol", "sağ ol", "zəhmət olmasa", "təşəkkür", "təşəkkürlər", "təşəkkür edirəm", "çox təşəkkür edirəm"]

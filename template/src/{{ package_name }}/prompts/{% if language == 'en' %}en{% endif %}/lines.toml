@@ -10,5 +10,5 @@ not_saved = "Sorry, I could not save it."
 failed = "Sorry, that did not work. Please say it again."
 not_heard = "Sorry, that did not work. This is not saved yet. Shall we try again?"
 no = ["no"]
-yes = ["yes", "yeah", "yep", "correct", "right", "sure", "that's right", "that is right", "that's correct", "that is correct", "save it", "i confirm"]
+yes = ["yes", "yeah", "yep", "correct", "right", "sure", "that's right", "that is right", "that's correct", "that is correct", "save it", "i confirm", "yup", "absolutely", "of course", "go ahead", "please do", "sure thing", "thats right", "that's all correct", "affirmative", "indeed"]
 courtesy = ["please", "thanks", "thank you", "very much"]

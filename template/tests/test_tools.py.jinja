@@ -52,17 +52,26 @@ def test_the_word_lists_can_match():
             assert one == " ".join(one.lower().split())  # "OK" would never match
 
 
-NATURAL = {
-    "az": ("Bəli, yadda saxlayın.", "çox sağ olun, bəli", "yadda saxlamayın"),
-    "ru": ("Да, сохраните.", "да, большое спасибо", "не сохраните"),
-    "en": ("Yes, save it.", "yes, I confirm", "don't save it"),
+NATURAL = {  # what counts as a yes to "Shall I save it?", and what does not
+    "az": (
+        ("Bəli, yadda saxlayın.", "çox sağ olun, bəli", "Bəli, düzgündür", "razıyam"),
+        ("yadda saxlamayın", "razı deyiləm", "düzgün deyil", "tamam"),
+    ),
+    "ru": (
+        ("Да, сохраните.", "да, большое спасибо", "Ну да", "всё так, согласен"),
+        ("не сохраните", "не согласен", "это не так", "хорошо"),
+    ),
+    "en": (
+        ("Yes, save it.", "yes, I confirm", "Of course, go ahead.", "yes please do"),
+        ("don't save it", "of course not", "absolutely not", "please do not", "okay"),
+    ),
 }
 
 
 def test_an_answer_in_the_words_of_the_question_is_a_yes():
-    *agreed, refused = NATURAL[LANGUAGE]
-    assert all(is_agreement(said) for said in agreed)
-    assert not is_agreement(refused)
+    agreed, refused = NATURAL[LANGUAGE]
+    assert [said for said in agreed if not is_agreement(said)] == []
+    assert [said for said in refused if is_agreement(said)] == []
 
 
 def test_speech_and_voice_get_the_language(monkeypatch):
