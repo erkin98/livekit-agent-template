@@ -19,7 +19,7 @@ It asks a few questions and creates the project. The project's own README says h
 | Question | Choices |
 |-|-|
 | What the agent does | answer questions, take bookings, take messages (one or more) |
-| Language | Azerbaijani, Russian, English |
+| Language | English, Azerbaijani, Russian; a new project can add others |
 | Voice | a voice id, can be chosen later |
 | Licence | MIT, Apache 2.0, none |
 | Files for AI coding tools | yes, no |
@@ -31,6 +31,10 @@ It asks a few questions and creates the project. The project's own README says h
 - Tests that play whole calls, without a key
 - Type checks and a GitHub workflow
 
+![The files of a new project as a tree, and what each file and folder does.](docs/structure.svg)
+
+This is a project with all three abilities.
+
 To talk to it you need a LiveKit project and an Anthropic key.
 
 ## Update a project
@@ -41,7 +45,8 @@ Commit your work first, then:
 uvx copier update
 ```
 
-Your changes are kept. Look at `git status` afterwards for conflicts and deleted files.
+Your changes are merged with the new version. A file that the new version or a new answer no longer has is deleted,
+also when you changed it. So look at `git status` afterwards for conflicts and deleted files.
 
 ## Licence
 

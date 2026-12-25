@@ -13,6 +13,7 @@ from {{ package_name }}.agent.state import (
 from {{ package_name }}.storage.store import (
     AlreadyBooked,
     Store,
+    same_number,
 )
 
 FIELDS = {"name": "Aysel", "phone": "050 123 45 67", "when": "2099-12-31 19:00"}
@@ -57,6 +58,18 @@ def test_one_phone_and_time_can_be_booked_once(tmp_path):
     Store(tmp_path).save(Draft("message", FIELDS))
     Store(tmp_path).save(Draft("message", FIELDS))  # messages have no such limit
     assert len(Store(tmp_path).records()) == 3
+
+
+def test_a_number_is_the_same_with_and_without_its_country_code():
+    for home, abroad in (
+        ("050 123 45 67", "+994 50 123 45 67"),
+        ("(212) 555-1234", "+1 212 555 1234"),
+        ("0151 23456789", "0049 151 23456789"),
+        ("8 912 123-45-67", "+7 912 123-45-67"),
+    ):
+        assert same_number(home, abroad) and same_number(abroad, home)
+    assert not same_number("(212) 555-1234", "(312) 555-1234")  # only the area code differs
+    assert not same_number("0151 23456789", "0171 23456789")
 
 
 def test_a_corrected_booking_frees_its_old_time(tmp_path):

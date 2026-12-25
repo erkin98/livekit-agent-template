@@ -14,7 +14,7 @@ async def take_booking(
     name: str,
     phone: str,
     when: str,
-    people: int,
+    service: str,
     another: bool | None = None,
 ) -> str:
     """Take or correct a booking. It is read back, and saved only after a yes.
@@ -23,7 +23,7 @@ async def take_booking(
         name: the caller's name
         phone: the caller's number, in digits
         when: day and time, written as 2026-12-31 19:00
-        people: how many people
+        service: what is booked, such as a haircut or a table for four
         another: only when a booking was already saved in this call. False changes that
             booking, True makes a second one
     """
@@ -33,9 +33,7 @@ async def take_booking(
         return "Not saved. Write `when` as 2026-12-31 19:00; ask the caller if the hour is missing."
     if time <= datetime.now():  # the server's clock, so set TZ
         return "Not saved. That time has passed. Check the date, or ask the caller."
-    if people < 1:
-        return "Not saved. Ask the caller for how many people."
-    fields = {"name": name, "phone": phone, "when": time.strftime(FORMAT), "people": str(people)}
+    fields = {"name": name, "phone": phone, "when": time.strftime(FORMAT), "service": service}
     return await offer(context, "booking", fields, another)
 
 

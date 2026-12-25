@@ -50,7 +50,9 @@ You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git. 
        uv run main.py dev
 
 LiveKit now recommends its own `lk agent console main.py` and `lk agent dev main.py`, so `dev` logs a
-warning. The commands above still work with the version this project uses.
+warning. The commands above still work with the version this project uses. `lk agent dev` starts a test
+deployment of its own: talk to it through the link it prints. Rooms that your own app opens reach it only
+with `--deployment production`.
 
 "Tomorrow" means the day after today on the computer that runs the agent. On a server, set `TZ`,
 for example `TZ=Asia/Baku`.
@@ -63,15 +65,19 @@ Nothing stops at once, so read the log.
   two minutes. Then it stops with exit code 0, as if all was well.
 - LiveKit keys, with `console`: not even a greeting. The log says 401, then the call closes.
 - Anthropic key: you hear the greeting, but every answer says that it did not work. The log says
-  `AuthenticationError`.
+  `APIStatusError`.
 {% if abilities != ['question'] %}
 ## What callers confirmed
 
 It is in `data/records.db`:
 
     uv run python -c "from {{ package_name }}.storage.store import Store; print(Store().records())"
+
+These are names and phone numbers. They are not encrypted, and nothing deletes them for you.
 {% if 'booking' in abilities %}
 One phone number can book one time only once. "But at eight" after a booking changes that booking.
+Nothing else is checked: not your opening hours, and not whether the time is free, so two callers can book
+the same hour. Add your own check in `tools/booking.py`, next to the one for a time that has passed.
 {% endif -%}
 {% endif -%}
 {% if 'question' in abilities %}
@@ -86,6 +92,10 @@ unless you stop choosing this ability: then the file is deleted.
    Keep the names in `{braces}`. Write the words in `yes`, `no` and `courtesy` in lower case.
 2. In `utils/config.py`, set `LANGUAGE` to the folder's name and `VOICE` to a voice for that language.
 3. Add its sentences to `NATURAL` in `tests/test_tools.py`, then run `uv run pytest`.
+
+The voice speaks only the languages on [LiveKit's page about it](https://docs.livekit.io/agents/models/tts/fishaudio/).
+For another one, change the model in `models/tts.py`. That page also says in which languages numbers and
+dates are turned into words.
 
 This does not work for Hindi, Bengali and Thai yet: `is_yes` in `agent/save_rule.py` takes their words
 apart, so nothing would ever be saved.

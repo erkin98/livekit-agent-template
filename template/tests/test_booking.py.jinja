@@ -38,7 +38,8 @@ async def test_a_correction_after_saving_changes_the_booking(tmp_path):
 
 async def test_a_correction_says_which_booking_it_changes(tmp_path):
     second = take("booking", when=LATER, another=True)
-    async with calling(tmp_path, take("booking"), second, take("booking", people=2)) as call:
+    fewer = take("booking", service="for two")
+    async with calling(tmp_path, take("booking"), second, fewer) as call:
         await call.says("hello", YES, "and one more at eight", YES, "the first one is for two")
         told = call.session.llm.asked[-1].splitlines()[-1]  # only the last one can be changed
         assert LATER in told and "can't be changed" in told
@@ -52,7 +53,7 @@ async def test_a_second_booking_is_kept_apart(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "detail", [{"when": "Friday at 7"}, {"when": "2020-01-01 10:00"}, {"people": 0}], ids=str
+    "detail", [{"when": "Friday at 7"}, {"when": "2020-01-01 10:00"}, {"service": ""}], ids=str
 )
 async def test_details_that_make_no_sense_are_not_read_back(tmp_path, detail):
     async with calling(tmp_path, take("booking", **detail), "Say it again?") as call:

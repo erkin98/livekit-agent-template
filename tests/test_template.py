@@ -128,7 +128,7 @@ BREAKS = {
         "handle.wait_for_playout()",
         "hangs",
     ),
-    "booked twice": (STORE, "slot text unique)", "slot text)", "booked_once"),
+    "booked twice": (STORE, "raise AlreadyBooked", "pass", "booked_once"),
     "correction adds a booking": (
         ASK,
         "draft = replace(draft, id=saved.id)",
@@ -168,9 +168,15 @@ BREAKS = {
     ),
     "a corrected booking blocks its old time": (
         STORE,
-        ", slot = excluded.slot",
-        "",
+        "do update set data = excluded.data",
+        "do nothing",
         "frees_its_old_time",
+    ),
+    "a corrected booking blocks itself": (
+        STORE,
+        ' and id != ?"',
+        ' and ? != 0"',
+        "correction_after_saving_changes_the_record",
     ),
     "any language is recognised": (
         PKG + "models/stt.py",
@@ -251,11 +257,11 @@ def update(folder, **answers):
         {},
         FULL,
         {**FULL, "language": "ru"},
-        {**FULL, "language": "en"},
+        {**FULL, "language": "az"},
         {"abilities": ["question"]},
         {"project_name": "Bakı Restoran Sifariş Köməkçisi " + "Demo" * 4},
     ],
-    ids=["defaults", "everything", "Russian", "English", "questions", "long name"],
+    ids=["defaults", "everything", "Russian", "Azerbaijani", "questions", "long name"],
 )
 def test_a_new_project_passes_its_own_checks(tmp_path, answers):
     copy(tmp_path, answers)
@@ -335,6 +341,20 @@ def test_the_licence_names_the_author_if_there_is_one(tmp_path, licence):
     assert f"Copyright {nobody[licence]}\n" in (tmp_path / "LICENSE").read_text()
 
 
+def test_the_picture_in_the_readme_shows_the_real_files(tmp_path):
+    copy(tmp_path, {"abilities": ABILITIES})
+    source = next((tmp_path / "src").iterdir())
+    picture = (TEMPLATE / "docs/structure.svg").read_text()
+    language = next((source / "prompts").iterdir()).name
+    shown = [
+        path.replace("&lt;your_package&gt;", source.name).replace("&lt;language&gt;", language)
+        for path in re.findall(r'data-path="([^"]+)"', picture)
+    ]
+    assert [path for path in shown if not (tmp_path / path).exists()] == []
+    code = [p.relative_to(tmp_path).as_posix() for p in source.rglob("*") if p.is_file() and p.name != "__init__.py"]
+    assert [path for path in code if path not in shown] == []
+
+
 @pytest.mark.parametrize("abilities", [["question"], ["message"], ABILITIES], ids="-".join)
 def test_empty_answers_leave_no_trace(tmp_path, abilities):
     copy(tmp_path, {**EMPTY, "abilities": abilities, "licence": "none"})
@@ -409,7 +429,7 @@ def test_the_example_file_names_every_key():
     assert set(keys) <= {line.partition("=")[0] for line in example.splitlines()}
 
 
-@pytest.mark.parametrize("answer", [{"language": "en"}, {"abilities": ABILITIES}], ids=str)
+@pytest.mark.parametrize("answer", [{"language": "az"}, {"abilities": ABILITIES}], ids=str)
 def test_a_new_answer_keeps_the_voice_you_set(tmp_path, answer):
     copy(tmp_path, {})
     config = tmp_path / PKG / "utils/config.py"

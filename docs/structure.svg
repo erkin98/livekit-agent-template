@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 914" width="880" height="914" role="img" aria-labelledby="t d">
+<title id="t">LiveKit voice agent project structure</title>
+<desc id="d">Left: the folder tree of a new project with all three abilities. Right: what each file and folder does.</desc>
+<style>text{font:14px system-ui, -apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif} .mono{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace} .b{font-weight:700} .fill{fill:var(--c)} .line{stroke:var(--c);fill:none}
+.page{--c:#f7f8fb} .panel{--c:#dfe8fb} .panel2{--c:#ffffff} .edge{--c:#a9b8d8} .ink{--c:#151c2c} .soft{--c:#465169} .branch{--c:#7f93bd} .accent{--c:#2456c7} .folder{--c:#2456c7} .sheet{--c:#ffffff} .sheetline{--c:#5e7096} .leader{--c:#a9b3c8}
+@media (prefers-color-scheme:dark){.page{--c:#0f1218} .panel{--c:#17233d} .panel2{--c:#161b24} .edge{--c:#33415f} .ink{--c:#e9edf6} .soft{--c:#a9b3c8} .branch{--c:#5a6d97} .accent{--c:#8fb0ff} .folder{--c:#8fb0ff} .sheet{--c:#1d2432} .sheetline{--c:#8c9bbb} .leader{--c:#465169}}</style>
+<rect class="fill page" width="880" height="914" rx="8"/>
+<text x="440.0" y="46" class="fill ink b" style="font-size:29px" text-anchor="middle">LiveKit Voice Agent Project Structure</text>
+<rect class="fill panel" x="16" y="78" width="292" height="820" rx="8"/><rect class="line edge" x="16" y="78" width="292" height="820" rx="8"/>
+<rect class="fill panel2" x="320" y="78" width="544" height="820" rx="8"/><rect class="line edge" x="320" y="78" width="544" height="820" rx="8"/>
+<path class="line branch" stroke-width="1.200" d="M38 119V133H47"/>
+<path class="line branch" stroke-width="1.200" d="M38 133V157H47"/>
+<path class="line branch" stroke-width="1.200" d="M38 157V181H47"/>
+<path class="line branch" stroke-width="1.200" d="M38 181V205H47"/>
+<path class="line branch" stroke-width="1.200" d="M38 205V229H47"/>
+<path class="line branch" stroke-width="1.200" d="M58 239V253H67"/>
+<path class="line branch" stroke-width="1.200" d="M78 263V277H87"/>
+<path class="line branch" stroke-width="1.200" d="M98 287V301H107"/>
+<path class="line branch" stroke-width="1.200" d="M98 301V325H107"/>
+<path class="line branch" stroke-width="1.200" d="M98 325V349H107"/>
+<path class="line branch" stroke-width="1.200" d="M78 277V373H87"/>
+<path class="line branch" stroke-width="1.200" d="M98 383V397H107"/>
+<path class="line branch" stroke-width="1.200" d="M98 397V421H107"/>
+<path class="line branch" stroke-width="1.200" d="M98 421V445H107"/>
+<path class="line branch" stroke-width="1.200" d="M98 445V469H107"/>
+<path class="line branch" stroke-width="1.200" d="M78 373V493H87"/>
+<path class="line branch" stroke-width="1.200" d="M98 503V517H107"/>
+<path class="line branch" stroke-width="1.200" d="M98 517V541H107"/>
+<path class="line branch" stroke-width="1.200" d="M98 541V565H107"/>
+<path class="line branch" stroke-width="1.200" d="M78 493V589H87"/>
+<path class="line branch" stroke-width="1.200" d="M98 599V613H107"/>
+<path class="line branch" stroke-width="1.200" d="M118 623V637H127"/>
+<path class="line branch" stroke-width="1.200" d="M118 637V661H127"/>
+<path class="line branch" stroke-width="1.200" d="M78 589V685H87"/>
+<path class="line branch" stroke-width="1.200" d="M98 695V709H107"/>
+<path class="line branch" stroke-width="1.200" d="M78 685V733H87"/>
+<path class="line branch" stroke-width="1.200" d="M98 743V757H107"/>
+<path class="line branch" stroke-width="1.200" d="M98 757V781H107"/>
+<path class="line branch" stroke-width="1.200" d="M78 733V805H87"/>
+<path class="line branch" stroke-width="1.200" d="M38 229V829H47"/>
+<path class="line branch" stroke-width="1.200" d="M38 829V853H47"/>
+<g transform="translate(30 101.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="52" y="114" class="fill ink mono b" style="font-size:13.5px">my-agent/</text>
+<g transform="translate(50 125.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="72" y="138" class="fill ink mono" style="font-size:13.5px" data-path="README.md">README.md</text>
+<g transform="translate(50 149.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="72" y="162" class="fill ink mono" style="font-size:13.5px" data-path="pyproject.toml">pyproject.toml</text>
+<g transform="translate(50 173.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="72" y="186" class="fill ink mono" style="font-size:13.5px" data-path=".env.example">.env.example</text>
+<g transform="translate(50 197.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="72" y="210" class="fill ink mono" style="font-size:13.5px" data-path=".gitignore">.gitignore</text>
+<g transform="translate(50 221.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="72" y="234" class="fill ink mono b" style="font-size:13.5px" data-path="src/">src/</text>
+<g transform="translate(70 245.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="92" y="258" class="fill ink mono b" style="font-size:13.5px" data-path="src/&lt;your_package&gt;/">&lt;your_package&gt;/</text>
+<g transform="translate(90 269.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="112" y="282" class="fill ink mono b" style="font-size:13.5px" data-path="src/&lt;your_package&gt;/agent/">agent/</text>
+<g transform="translate(110 293.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="132" y="306" class="fill ink mono" style="font-size:13.5px" data-path="src/&lt;your_package&gt;/agent/agent.py">agent.py</text>
+<g transform="translate(110 317.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="132" y="330" class="fill ink mono" style="font-size:13.5px" data-path="src/&lt;your_package&gt;/agent/state.py">state.py</text>
+<g transform="translate(110 341.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="132" y="354" class="fill ink mono" style="font-size:13.5px" data-path="src/&lt;your_package&gt;/agent/save_rule.py">save_rule.py</text>
+<g transform="translate(90 365.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="112" y="378" class="fill ink mono b" style="font-size:13.5px" data-path="src/&lt;your_package&gt;/tools/">tools/</text>
+<g transform="translate(110 389.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="132" y="402" class="fill ink mono" style="font-size:13.5px" data-path="src/&lt;your_package&gt;/tools/question.py">question.py</text>
+<g transform="translate(110 413.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="132" y="426" class="fill ink mono" style="font-size:13.5px" data-path="src/&lt;your_package&gt;/tools/booking.py">booking.py</text>
+<g transform="translate(110 437.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="132" y="450" class="fill ink mono" style="font-size:13.5px" data-path="src/&lt;your_package&gt;/tools/message.py">message.py</text>
+<g transform="translate(110 461.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="132" y="474" class="fill ink mono" style="font-size:13.5px" data-path="src/&lt;your_package&gt;/tools/read_back.py">read_back.py</text>
+<g transform="translate(90 485.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="112" y="498" class="fill ink mono b" style="font-size:13.5px" data-path="src/&lt;your_package&gt;/models/">models/</text>
+<g transform="translate(110 509.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="132" y="522" class="fill ink mono" style="font-size:13.5px" data-path="src/&lt;your_package&gt;/models/stt.py">stt.py</text>
+<g transform="translate(110 533.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="132" y="546" class="fill ink mono" style="font-size:13.5px" data-path="src/&lt;your_package&gt;/models/llm.py">llm.py</text>
+<g transform="translate(110 557.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="132" y="570" class="fill ink mono" style="font-size:13.5px" data-path="src/&lt;your_package&gt;/models/tts.py">tts.py</text>
+<g transform="translate(90 581.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="112" y="594" class="fill ink mono b" style="font-size:13.5px" data-path="src/&lt;your_package&gt;/prompts/">prompts/</text>
+<g transform="translate(110 605.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="132" y="618" class="fill ink mono b" style="font-size:13.5px" data-path="src/&lt;your_package&gt;/prompts/&lt;language&gt;/">&lt;language&gt;/</text>
+<g transform="translate(130 629.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="152" y="642" class="fill ink mono" style="font-size:13.5px" data-path="src/&lt;your_package&gt;/prompts/&lt;language&gt;/system.md">system.md</text>
+<g transform="translate(130 653.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="152" y="666" class="fill ink mono" style="font-size:13.5px" data-path="src/&lt;your_package&gt;/prompts/&lt;language&gt;/lines.toml">lines.toml</text>
+<g transform="translate(90 677.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="112" y="690" class="fill ink mono b" style="font-size:13.5px" data-path="src/&lt;your_package&gt;/storage/">storage/</text>
+<g transform="translate(110 701.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="132" y="714" class="fill ink mono" style="font-size:13.5px" data-path="src/&lt;your_package&gt;/storage/store.py">store.py</text>
+<g transform="translate(90 725.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="112" y="738" class="fill ink mono b" style="font-size:13.5px" data-path="src/&lt;your_package&gt;/utils/">utils/</text>
+<g transform="translate(110 749.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="132" y="762" class="fill ink mono" style="font-size:13.5px" data-path="src/&lt;your_package&gt;/utils/config.py">config.py</text>
+<g transform="translate(110 773.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="132" y="786" class="fill ink mono" style="font-size:13.5px" data-path="src/&lt;your_package&gt;/utils/redact.py">redact.py</text>
+<g transform="translate(90 797.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="112" y="810" class="fill ink mono" style="font-size:13.5px" data-path="src/&lt;your_package&gt;/facts.md">facts.md</text>
+<g transform="translate(50 821.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="72" y="834" class="fill ink mono b" style="font-size:13.5px" data-path="tests/">tests/</text>
+<g transform="translate(50 845.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="72" y="858" class="fill ink mono" style="font-size:13.5px" data-path="main.py">main.py</text>
+<g transform="translate(338 103.0) scale(1.5)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="374" y="120.0" class="fill ink mono b" style="font-size:15px">README.md</text>
+<path class="line leader" stroke-dasharray="1.500 4" stroke-linecap="round" d="M464.8 115.0H512"/>
+<text x="522" y="120.0" class="fill soft" style="font-size:14.5px">How to run and update the project.</text>
+<g transform="translate(338 153.0) scale(1.5)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="374" y="170.0" class="fill ink mono b" style="font-size:15px">pyproject.toml</text>
+<path class="line leader" stroke-dasharray="1.500 4" stroke-linecap="round" d="M510.79999999999995 165.0H512"/>
+<text x="522" y="170.0" class="fill soft" style="font-size:14.5px">Dependencies, and the settings of the checks.</text>
+<g transform="translate(338 203.0) scale(1.5)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="374" y="220.0" class="fill ink mono b" style="font-size:15px">.env.example</text>
+<path class="line leader" stroke-dasharray="1.500 4" stroke-linecap="round" d="M492.4 215.0H512"/>
+<text x="522" y="220.0" class="fill soft" style="font-size:14.5px">Copy it to .env and add your keys.</text>
+<g transform="translate(338 253.0) scale(1.5)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="374" y="270.0" class="fill ink mono b" style="font-size:15px">.gitignore</text>
+<path class="line leader" stroke-dasharray="1.500 4" stroke-linecap="round" d="M474.0 265.0H512"/>
+<text x="522" y="270.0" class="fill soft" style="font-size:14.5px">Keeps keys and saved records out of Git.</text>
+<path class="line edge" stroke-width="1.200" stroke-dasharray="5 4" d="M338 317.5H846"/>
+<g transform="translate(338 364.0) scale(1.5)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="374" y="381.0" class="fill ink mono b" style="font-size:15px">agent/</text>
+<path class="line leader" stroke-dasharray="1.500 4" stroke-linecap="round" d="M437.2 376.0H512"/>
+<text x="522" y="371.5" class="fill soft" style="font-size:14.5px">The call itself: listens, answers, and decides</text>
+<text x="522" y="390.5" class="fill soft" style="font-size:14.5px">what is a clear yes.</text>
+<g transform="translate(338 426.0) scale(1.5)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="374" y="443.0" class="fill ink mono b" style="font-size:15px">tools/</text>
+<path class="line leader" stroke-dasharray="1.500 4" stroke-linecap="round" d="M437.2 438.0H512"/>
+<text x="522" y="433.5" class="fill soft" style="font-size:14.5px">What the agent can do: answer a question,</text>
+<text x="522" y="452.5" class="fill soft" style="font-size:14.5px">take a booking or a message, read it back.</text>
+<g transform="translate(338 482.0) scale(1.5)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="374" y="499.0" class="fill ink mono b" style="font-size:15px">models/</text>
+<path class="line leader" stroke-dasharray="1.500 4" stroke-linecap="round" d="M446.4 494.0H512"/>
+<text x="522" y="499.0" class="fill soft" style="font-size:14.5px">Speech to text, the language model, the voice.</text>
+<g transform="translate(338 532.0) scale(1.5)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="374" y="549.0" class="fill ink mono b" style="font-size:15px">prompts/</text>
+<path class="line leader" stroke-dasharray="1.500 4" stroke-linecap="round" d="M455.6 544.0H512"/>
+<text x="522" y="549.0" class="fill soft" style="font-size:14.5px">Instructions and fixed lines, in your language.</text>
+<g transform="translate(338 582.0) scale(1.5)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="374" y="599.0" class="fill ink mono b" style="font-size:15px">storage/</text>
+<path class="line leader" stroke-dasharray="1.500 4" stroke-linecap="round" d="M455.6 594.0H512"/>
+<text x="522" y="599.0" class="fill soft" style="font-size:14.5px">The only code that writes a record.</text>
+<g transform="translate(338 638.0) scale(1.5)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="374" y="655.0" class="fill ink mono b" style="font-size:15px">utils/</text>
+<path class="line leader" stroke-dasharray="1.500 4" stroke-linecap="round" d="M437.2 650.0H512"/>
+<text x="522" y="645.5" class="fill soft" style="font-size:14.5px">Your settings, and a filter that keeps names</text>
+<text x="522" y="664.5" class="fill soft" style="font-size:14.5px">and numbers out of the logs.</text>
+<g transform="translate(338 694.0) scale(1.5)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="374" y="711.0" class="fill ink mono b" style="font-size:15px">facts.md</text>
+<path class="line leader" stroke-dasharray="1.500 4" stroke-linecap="round" d="M455.6 706.0H512"/>
+<text x="522" y="711.0" class="fill soft" style="font-size:14.5px">Your hours, address and common answers.</text>
+<path class="line edge" stroke-width="1.200" stroke-dasharray="5 4" d="M338 758.5H846"/>
+<g transform="translate(338 799.0) scale(1.5)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="374" y="816.0" class="fill ink mono b" style="font-size:15px">tests/</text>
+<path class="line leader" stroke-dasharray="1.500 4" stroke-linecap="round" d="M437.2 811.0H512"/>
+<text x="522" y="816.0" class="fill soft" style="font-size:14.5px">Whole calls, played without a key.</text>
+<g transform="translate(338 849.0) scale(1.5)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="374" y="866.0" class="fill ink mono b" style="font-size:15px">main.py</text>
+<path class="line leader" stroke-dasharray="1.500 4" stroke-linecap="round" d="M446.4 861.0H512"/>
+<text x="522" y="866.0" class="fill soft" style="font-size:14.5px">Start here: checks the keys, starts the agent.</text>
+</svg>

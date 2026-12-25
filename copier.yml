@@ -61,10 +61,10 @@ language:
   type: str
   help: Language the agent speaks
   choices:
+    English: en
     Azerbaijani: az
     Russian: ru
-    English: en
-  default: az
+  default: en
 
 voice:
   type: str

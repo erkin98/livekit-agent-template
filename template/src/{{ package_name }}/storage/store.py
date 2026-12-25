@@ -14,12 +14,11 @@ class AlreadyBooked(Exception):
     """Another record holds this phone number and time."""
 
 
-def slot(draft: Draft) -> str | None:
-    """What no two records may share. Only bookings have it."""
-    if draft.kind != "booking":
-        return None
-    # ponytail: the last nine digits, so "050 123 45 67" and "+994 50 123 45 67" are one number
-    return f"{re.sub(r'\D', '', draft.fields['phone'])[-9:]} {draft.fields['when']}"
+def same_number(one: str, other: str) -> bool:
+    """With or without the country code: "050 123 45 67" is "+994 50 123 45 67"."""
+    # what people dial before a number at home: 0, or 8 before ten digits in Russia and Kazakhstan
+    a, b = (re.sub(r"^0*(8(?=\d{10}$))?0*", "", re.sub(r"\D", "", n)) for n in (one, other))
+    return a.endswith(b) or b.endswith(a)
 
 
 class Store:
@@ -30,24 +29,29 @@ class Store:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         os.close(os.open(self.path, os.O_CREAT, 0o600))  # it holds names and numbers
         db = sqlite3.connect(self.path, timeout=2)
-        db.execute(
-            "create table if not exists records"
-            " (id text primary key, kind text, data text, slot text unique)"
-        )
+        db.execute("create table if not exists records (id text primary key, kind text, data text)")
         return db
 
     def save(self, draft: Draft) -> None:
         """The same draft twice keeps one record. A draft with a saved id changes that record."""
-        row = (draft.id, draft.kind, json.dumps(draft.fields, ensure_ascii=False), slot(draft))
-        try:
-            with closing(self._open()) as db, db:
-                db.execute(
-                    "insert into records values (?, ?, ?, ?) on conflict(id)"
-                    " do update set data = excluded.data, slot = excluded.slot",
-                    row,
-                )
-        except sqlite3.IntegrityError as error:
-            raise AlreadyBooked from error
+        row = (draft.id, draft.kind, json.dumps(draft.fields, ensure_ascii=False))
+        with closing(self._open()) as db, db:
+            db.execute("begin immediate")  # no other call may book between the look and the write
+            if draft.kind == "booking" and self._taken(db, draft):
+                raise AlreadyBooked
+            db.execute(
+                "insert into records (id, kind, data) values (?, ?, ?)"
+                " on conflict(id) do update set data = excluded.data",
+                row,
+            )
+
+    def _taken(self, db: sqlite3.Connection, draft: Draft) -> bool:
+        others = "select data from records where kind = 'booking' and id != ?"
+        mine = draft.fields
+        return any(
+            booked["when"] == mine["when"] and same_number(booked["phone"], mine["phone"])
+            for booked in (json.loads(data) for (data,) in db.execute(others, (draft.id,)))
+        )
 
     def records(self) -> list[dict[str, str]]:
         with closing(self._open()) as db:
